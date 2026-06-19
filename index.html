@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projection SCPI à crédit — M. et Mme Fédacou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-2: #4a4a4a;
+    --ink-3: #7a7a7a;
+    --border: #e5e2dc;
+    --surface: #f9f8f6;
+    --accent: #b5936a;
+    --accent-light: #f5ede3;
+    --green: #2d6a4f;
+    --green-light: #e8f5ef;
+    --red: #8b2e2e;
+    --blue: #1e3a5f;
+    --blue-light: #eaf0f8;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #faf9f7;
+    color: var(--ink);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .site-header .inner {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--ink-3); text-transform: uppercase; }
+  .logo span { color: var(--accent); }
+  .header-date { font-size: 12px; color: var(--ink-3); }
+
+  .page { max-width: 860px; margin: 0 auto; padding: 60px 32px 100px; }
+
+  .hero { margin-bottom: 64px; }
+  .hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(28px, 5vw, 42px); font-weight: 400; color: var(--ink); line-height: 1.15; margin-bottom: 14px; }
+  .hero h1 strong { color: var(--accent); font-weight: 400; }
+  .hero-sub { font-size: 15px; color: var(--ink-3); border-left: 2px solid var(--accent); padding-left: 14px; max-width: 560px; }
+
+  .section { margin-bottom: 56px; }
+  .section-header { margin-bottom: 28px; }
+  .section-label { font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .section-title { font-size: 18px; font-weight: 500; color: var(--ink); }
+  .section-desc { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px 22px 20px; }
+  .kpi-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; font-size: 16px; }
+  .kpi-label { font-size: 11px; color: var(--ink-3); font-weight: 500; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi-value { font-size: 26px; font-weight: 600; color: var(--ink); line-height: 1.1; }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-value.green { color: var(--green); }
+  .kpi-sub { font-size: 11px; color: var(--ink-3); margin-top: 5px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px 28px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .card-title-icon { width: 22px; height: 22px; border-radius: 5px; background: var(--accent-light); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .row:first-child { padding-top: 0; }
+  .row-label { color: var(--ink-2); }
+  .row-value { font-weight: 500; color: var(--ink); }
+  .row-value.muted { color: var(--ink-3); }
+  .row-total { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 0; margin-top: 6px; border-top: 1.5px solid var(--ink); font-size: 13px; font-weight: 600; }
+
+  .callout { border-radius: var(--radius); padding: 16px 20px; font-size: 13px; margin-top: 16px; line-height: 1.6; }
+  .callout.warning { background: #fdf8f0; border-left: 3px solid var(--accent); color: #5a3e1b; }
+  .callout.success { background: var(--green-light); border-left: 3px solid var(--green); color: #1a4535; }
+  .callout strong { font-weight: 600; }
+
+  .flux-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 620px) { .flux-tabs { grid-template-columns: 1fr; } }
+  .flux-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .flux-head { padding: 16px 22px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .flux-head-title { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .flux-head-sub { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
+  .flux-body { padding: 6px 22px 18px; }
+  .flux-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .flux-row:last-child { border-bottom: none; }
+  .flux-label { color: var(--ink-2); }
+  .flux-val { font-weight: 500; }
+  .flux-val.pos { color: var(--green); }
+  .flux-val.neg { color: var(--red); }
+  .flux-val.zero { color: var(--ink-3); }
+  .flux-total { display: flex; justify-content: space-between; padding: 10px 0 0; margin-top: 4px; border-top: 1.5px solid var(--ink); font-size: 13px; font-weight: 600; }
+  .flux-monthly { margin-top: 10px; background: var(--surface); border-radius: 7px; padding: 9px 14px; font-size: 12px; color: var(--ink-2); }
+  .flux-monthly strong { color: var(--ink); }
+
+  .patrimoine-wrap { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; }
+  .pat-row { display: grid; grid-template-columns: 1fr 40px 1fr; gap: 16px; align-items: center; margin-bottom: 24px; }
+  @media (max-width: 520px) { .pat-row { grid-template-columns: 1fr; } .pat-arrow { display: none; } }
+  .pat-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-align: center; }
+  .pat-box-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .pat-box-value { font-size: 28px; font-weight: 600; line-height: 1; }
+  .pat-box-value.effort { color: var(--red); }
+  .pat-box-value.capital { color: var(--green); }
+  .pat-box-sub { font-size: 11px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+  .pat-arrow { text-align: center; font-size: 20px; color: var(--accent); }
+  .pat-multiplier { text-align: center; margin-bottom: 24px; }
+  .pat-mult-num { font-size: 38px; font-weight: 600; color: var(--accent); font-family: 'DM Serif Display', serif; }
+  .pat-mult-label { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+  .pat-plusvalue { background: var(--green-light); border-radius: var(--radius); padding: 14px 20px; text-align: center; font-size: 15px; font-weight: 600; color: var(--green); }
+
+  .scenario-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 16px; }
+  @media (max-width: 600px) { .scenario-grid { grid-template-columns: 1fr; } }
+  .scenario-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px 28px; }
+  .scenario-card.highlight { border-color: var(--accent); border-width: 1.5px; }
+  .scenario-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .scenario-sub { font-size: 12px; color: var(--ink-3); margin-bottom: 20px; }
+  .scenario-flow { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+  .sc-line { display: flex; justify-content: space-between; align-items: baseline; }
+  .sc-label { font-size: 12px; color: var(--ink-2); }
+  .sc-val { font-size: 22px; font-weight: 600; }
+  .sc-val.effort { color: var(--red); }
+  .sc-val.capital { color: var(--green); }
+  .scenario-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
+  .sc-mult { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--accent); }
+  .sc-pv { text-align: right; }
+  .sc-pv-val { font-size: 14px; font-weight: 600; color: var(--green); }
+  .sc-pv-label { font-size: 10px; font-weight: 500; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 20px; padding-bottom: 24px; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-left { display: flex; flex-direction: column; align-items: center; min-width: 100px; }
+  .tl-period { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); border-radius: 5px; padding: 3px 8px; white-space: nowrap; }
+  .tl-line { flex: 1; width: 1px; background: var(--border); margin-top: 8px; }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-right { flex: 1; padding-top: 2px; }
+  .tl-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .tl-desc { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
+  .tl-desc strong { color: var(--ink); font-weight: 600; }
+
+  .attention-grid { display: flex; flex-direction: column; gap: 16px; }
+  .att-item { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+  .att-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+
+  footer { border-top: 1px solid var(--border); padding: 40px 32px; text-align: center; background: #fff; }
+  .footer-logo { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px; }
+  .footer-logo span { color: var(--accent); }
+  .footer-disc { font-size: 11px; color: var(--ink-3); max-width: 680px; margin: 0 auto; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="inner">
+    <div class="logo"><span>PATRIMY</span> · Étude personnalisée</div>
+    <div class="header-date">19 juin 2026</div>
+  </div>
+</header>
+
+<main class="page">
+
+  <div class="hero">
+    <div class="hero-eyebrow">Simulation SCPI à crédit · BRED</div>
+    <h1>Projection SCPI à crédit —<br><strong>M. et Mme Fédacou</strong></h1>
+    <p class="hero-sub">Acquisition de parts de SCPI européennes · Financement à crédit sur 15 ans · Résidents fiscaux allemands</p>
+  </div>
+
+  <!-- Chiffres clés -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Vue d'ensemble</div>
+      <div class="section-title">Chiffres clés de l'opération</div>
+      <div class="section-desc">Synthèse des paramètres principaux du projet d'investissement</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-icon">🏢</div>
+        <div class="kpi-label">Investissement SCPI</div>
+        <div class="kpi-value">150 000€</div>
+        <div class="kpi-sub">Parts de SCPI européennes</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">🏦</div>
+        <div class="kpi-label">Crédit amortissable</div>
+        <div class="kpi-value accent">150 000€</div>
+        <div class="kpi-sub">15 ans · 4,40 %</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Apport initial</div>
+        <div class="kpi-value">2 850€</div>
+        <div class="kpi-sub">Frais de dossier</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-label">Effort d'épargne moyen</div>
+        <div class="kpi-value green">553€/mois</div>
+        <div class="kpi-sub">Moyenne sur 15 ans</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Structure du financement -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Financement</div>
+      <div class="section-title">Structure du financement</div>
+      <div class="section-desc">Détail des montants financés et conditions bancaires</div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon">📋</div>Composition du crédit</div>
+        <div class="row"><span class="row-label">Acquisition de parts SCPI</span><span class="row-value">150 000 €</span></div>
+        <div class="row"><span class="row-label">Frais de nantissement (3 SCPI)</span><span class="row-value">600 €</span></div>
+        <div class="row"><span class="row-label">Frais de dossier bancaire</span><span class="row-value">750 €</span></div>
+        <div class="row"><span class="row-label">Frais de courtage (apport)</span><span class="row-value">1 500 €</span></div>
+        <div class="row-total"><span>Apport total (frais)</span><span>2 850 €</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><div class="card-title-icon">⚙️</div>Conditions de prêt</div>
+        <div class="row"><span class="row-label">Durée</span><span class="row-value">15 ans (180 mois)</span></div>
+        <div class="row"><span class="row-label">Taux nominal</span><span class="row-value">4,40 %</span></div>
+        <div class="row"><span class="row-label">Différé partiel</span><span class="row-value">4 mois</span></div>
+        <div class="row"><span class="row-label">Mensualité différé (hors ADI)</span><span class="row-value">535 €</span></div>
+        <div class="row"><span class="row-label">Mensualité amortissement (hors ADI)</span><span class="row-value">1 126 €</span></div>
+        <div class="row"><span class="row-label">Assurance emprunteur (ADI)</span><span class="row-value">0,40 %</span></div>
+        <div class="row"><span class="row-label">Garantie</span><span class="row-value muted">Nantissement des parts</span></div>
+      </div>
+    </div>
+    <div class="callout warning">
+      <strong>Contrepartie bancaire BRED</strong> — Placement de <strong>45 000 €</strong> (30 % du montant financé) sur compte-titres ou assurance vie : <strong>22 500 €</strong> dans les livres de la BRED et <strong>22 500 €</strong> sur Générali.
+    </div>
+  </div>
+
+  <!-- Patrimoine créé -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Résultats</div>
+      <div class="section-title">Effort d'épargne et patrimoine créé</div>
+      <div class="section-desc">Deux horizons de sortie : au terme du crédit (15 ans) et après 5 ans de revenus nets (20 ans)</div>
+    </div>
+    <div class="scenario-grid">
+      <div class="scenario-card">
+        <div class="scenario-tag">Sortie à 15 ans</div>
+        <div class="scenario-sub">Au terme du crédit</div>
+        <div class="scenario-flow">
+          <div class="sc-line"><span class="sc-label">Effort cumulé</span><span class="sc-val effort">102 390 €</span></div>
+          <div class="sc-line"><span class="sc-label">Capital réinvestissable</span><span class="sc-val capital">153 814 €</span></div>
+        </div>
+        <div class="scenario-footer">
+          <div class="sc-mult">×1,50</div>
+          <div class="sc-pv"><div class="sc-pv-val">+51 424 €</div><div class="sc-pv-label">Plus-value nette</div></div>
+        </div>
+      </div>
+      <div class="scenario-card highlight">
+        <div class="scenario-tag">Sortie à 20 ans</div>
+        <div class="scenario-sub">+5 ans de revenus nets après crédit</div>
+        <div class="scenario-flow">
+          <div class="sc-line"><span class="sc-label">Effort cumulé</span><span class="sc-val effort">59 520 €</span></div>
+          <div class="sc-line"><span class="sc-label">Capital réinvestissable</span><span class="sc-val capital">161 007 €</span></div>
+        </div>
+        <div class="scenario-footer">
+          <div class="sc-mult">×2,70</div>
+          <div class="sc-pv"><div class="sc-pv-val">+101 487 €</div><div class="sc-pv-label">Plus-value nette</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout success">
+      <strong>TRI de l'opération : 6,0 %</strong> — Le crédit étant soldé à l'année 15, les loyers SCPI deviennent un revenu net entre l'année 15 et l'année 20. Cet excédent réduit mécaniquement l'effort cumulé de 102 390 € à 59 520 €, tandis que la valeur des parts continue de progresser. Patienter 5 ans après le terme du crédit améliore donc nettement le rendement de l'opération (×1,50 → ×2,70).
+    </div>
+  </div>
+
+  <!-- Flux financiers -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Analyse des flux</div>
+      <div class="section-title">Détail des principaux flux financiers</div>
+      <div class="section-desc">Analyse comparée de la première année (différé partiel) et d'une année représentative du régime stabilisé (année 10)</div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title"><div class="card-title-icon">🗓</div>Chronologie de la première année</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-period">Mois 1 → 4</div>
+            <div class="tl-line"></div>
+          </div>
+          <div class="tl-right">
+            <div class="tl-title">Différé partiel actif</div>
+            <div class="tl-desc">Mensualité réduite à <strong>535 €</strong> (intérêts seuls, hors assurance). Acquisition des parts et démarrage des loyers SCPI — <strong>663 €/mois</strong> à compter du 1er janvier 2026.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-period">Mois 5 → 180</div>
+            <div class="tl-line"></div>
+          </div>
+          <div class="tl-right">
+            <div class="tl-title">Phase d'amortissement</div>
+            <div class="tl-desc">Mensualité pleine de <strong>1 206 €</strong> (capital + intérêts + ADI). Loyers SCPI revalorisés de 1 %/an. Effort d'épargne lissé à <strong>~553 €/mois</strong> sur toute la durée.</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left">
+            <div class="tl-period">An 15+</div>
+          </div>
+          <div class="tl-right">
+            <div class="tl-title">Crédit remboursé — capital libre</div>
+            <div class="tl-desc">Capital réinvestissable de <strong>153 814 €</strong> au terme du crédit (an 15), <strong>161 007 €</strong> à l'année 20. Les loyers (~800 €/mois) deviennent un revenu net pour le couple.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flux-tabs">
+      <div class="flux-card">
+        <div class="flux-head">
+          <div class="flux-head-title">Année 1</div>
+          <div class="flux-head-sub">Différé partiel 4 mois</div>
+        </div>
+        <div class="flux-body">
+          <div class="flux-row"><span class="flux-label">Loyers SCPI perçus</span><span class="flux-val pos">+7 956 €</span></div>
+          <div class="flux-row"><span class="flux-label">Annuité crédit (capital + intérêts)</span><span class="flux-val neg">-13 871 €</span></div>
+          <div class="flux-row"><span class="flux-label">Assurance emprunteur (ADI)</span><span class="flux-val neg">-600 €</span></div>
+          <div class="flux-row"><span class="flux-label">Fiscalité SCPI étrangère (15 %)</span><span class="flux-val neg">-17 €</span></div>
+          <div class="flux-total"><span>Flux annuel net</span><span style="color: var(--red);">-6 532 €</span></div>
+          <div class="flux-monthly">Effort d'épargne (simulation) : <strong>~553 €/mois</strong></div>
+        </div>
+      </div>
+
+      <div class="flux-card">
+        <div class="flux-head">
+          <div class="flux-head-title">Année 10</div>
+          <div class="flux-head-sub">Régime stabilisé · Vision long terme</div>
+        </div>
+        <div class="flux-body">
+          <div class="flux-row"><span class="flux-label">Loyers SCPI (revalorisés 1 %/an)</span><span class="flux-val pos">+8 701 €</span></div>
+          <div class="flux-row"><span class="flux-label">Annuité crédit (capital + intérêts)</span><span class="flux-val neg">-13 871 €</span></div>
+          <div class="flux-row"><span class="flux-label">Assurance emprunteur (ADI)</span><span class="flux-val neg">-600 €</span></div>
+          <div class="flux-row"><span class="flux-label">Fiscalité SCPI étrangère (15 %)</span><span class="flux-val neg">-69 €</span></div>
+          <div class="flux-total"><span>Flux annuel net</span><span style="color: var(--red);">-5 839 €</span></div>
+          <div class="flux-monthly">Effort d'épargne (simulation) : <strong>~551 €/mois</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size: 11px; color: var(--ink-3); margin-top: 14px; line-height: 1.7;">Annuité crédit constante de <strong>14 471 €/an</strong> (capital + intérêts + ADI), soit 1 206 €/mois. La part d'intérêts décroît de 6 600 € (an 1) à 585 € (an 15), tandis que le capital amorti progresse symétriquement. La fiscalité sur les revenus fonciers étrangers reste contenue (15 % via convention fiscale) et monte progressivement de 17 € à ~126 €/an à mesure que la part d'intérêts déductibles diminue. L'effort d'épargne reste lissé à <strong>~553 €/mois</strong> sur la durée du crédit.</p>
+  </div>
+
+  <!-- Points d'attention -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-label">Éléments structurants</div>
+      <div class="section-title">Points d'attention</div>
+      <div class="section-desc">Éléments structurants à intégrer dans l'analyse</div>
+    </div>
+    <div class="attention-grid">
+      <div class="att-item">
+        <div class="att-title">Spécificités du montage</div>
+        Le différé partiel de 4 mois permet de limiter la mensualité initiale à 535 € le temps de la stabilisation des premiers loyers SCPI. Le nantissement des parts constitue la garantie privilégiée pour la BRED, se substituant à toute caution externe et préservant la capacité d'endettement du couple pour d'autres projets. L'acquisition est réalisée en détention directe, en nom propre.
+      </div>
+      <div class="att-item">
+        <div class="att-title">Fiscalité avantageuse — résidents fiscaux allemands</div>
+        Le parc des 3 SCPI étant situé à 100 % à l'étranger (zone européenne), les revenus locatifs sont imposés au taux de <strong>15 %</strong> via les conventions fiscales applicables, contre 47,2 % pour une SCPI française classique au regard du profil fiscal du couple. Les intérêts du crédit sont déductibles des revenus fonciers étrangers, neutralisant la base imposable sur les premières années du financement.
+      </div>
+      <div class="att-item">
+        <div class="att-title">Contrepartie BRED</div>
+        La banque impose le placement de <strong>45 000 €</strong> (30 % du montant financé) sur un compte-titres ou assurance vie : 22 500 € dans les livres de la BRED et 22 500 € sur Générali. Ce montant peut être prélevé sur les liquidités disponibles du couple (140 000 € au total) sans déséquilibrer la stratégie patrimoniale globale.
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-logo"><span>PATRIMY</span> · Investir comme les grandes fortunes</div>
+  <p class="footer-disc">Simulation établie sur la base des informations communiquées et des conditions de marché à date. Les rendements et revalorisations indiqués sont prévisionnels et non garantis. Les performances passées ne préjugent pas des performances futures. Le capital investi en SCPI n'est pas garanti. Conditions de prêt sous réserve d'acceptation définitive de l'établissement bancaire et du questionnaire de santé pour l'assurance emprunteur.</p>
+</footer>
+
+</body>
+</html>
